@@ -27,4 +27,10 @@ export const LoginResponseSchema = z.object({
   }),
 }).openapi('LoginResponse')
 
+export const RefreshTokenRequestSchema = z.object({
+  refreshToken: z.string().openapi({
+    description: 'リフレッシュトークン',
+    example: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...',
+  }),
+}).openapi('RefreshTokenRequest')
 

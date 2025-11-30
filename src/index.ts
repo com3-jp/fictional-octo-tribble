@@ -1,6 +1,7 @@
 import { OpenAPIHono } from '@hono/zod-openapi'
 import authApp from './features/auth'
 import usersApp from './features/users'
+import postsApp from './features/posts'
 
 // ===================
 // アプリケーション
@@ -12,6 +13,7 @@ const app = new OpenAPIHono()
 // サブアプリをマウント
 app.route('/auth', authApp)
 app.route('/users', usersApp)
+app.route('/posts', postsApp)
 
 // OpenAPIドキュメント生成
 app.doc('/docs', {

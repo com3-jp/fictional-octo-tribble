@@ -1,5 +1,5 @@
 import { createRoute } from '@hono/zod-openapi'
-import { LoginRequestSchema, LoginResponseSchema } from './schemas'
+import { LoginRequestSchema, LoginResponseSchema, RefreshTokenRequestSchema } from './schemas'
 import { ErrorSchema } from '../../shared/schemas'
 
 export const loginRoute = createRoute({
@@ -31,4 +31,28 @@ export const loginRoute = createRoute({
   },
 })
 
+export const refreshTokenRoute = createRoute({
+  method: 'post',
+  path: '/refresh',
+  tags: ['auth'],
+  summary: 'トークンリフレッシュ',
+  description: 'リフレッシュトークンを使用して新しいアクセストークンを取得します',
+  operationId: 'refreshToken',
+  request: {
+    body: {
+      content: { 'application/json': { schema: RefreshTokenRequestSchema } },
+      required: true,
+    },
+  },
+  responses: {
+    200: {
+      description: 'トークンリフレッシュ成功',
+      content: { 'application/json': { schema: LoginResponseSchema } },
+    },
+    401: {
+      description: '無効なリフレッシュトークンです',
+      content: { 'application/json': { schema: ErrorSchema } },
+    },
+  },
+})
 

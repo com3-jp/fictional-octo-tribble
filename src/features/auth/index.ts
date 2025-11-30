@@ -1,5 +1,5 @@
 import { OpenAPIHono } from '@hono/zod-openapi'
-import { loginRoute } from './routes'
+import { loginRoute, refreshTokenRoute } from './routes'
 
 const authApp = new OpenAPIHono()
 
@@ -22,6 +22,25 @@ authApp.openapi(loginRoute, async (c) => {
   }, 401)
 })
 
-export default authApp
+// トークンリフレッシュエンドポイント
+authApp.openapi(refreshTokenRoute, async (c) => {
+  const { refreshToken } = c.req.valid('json')
 
+  // デモ用：有効なリフレッシュトークンかチェック
+  if (refreshToken === 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.demo.refresh') {
+    return c.json({
+      accessToken: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.demo.newaccess',
+      refreshToken: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.demo.newrefresh',
+      expiresIn: 3600,
+      tokenType: 'Bearer',
+    }, 200)
+  }
+
+  return c.json({
+    code: 'UNAUTHORIZED',
+    message: '無効なリフレッシュトークンです',
+  }, 401)
+})
+
+export default authApp
 
