@@ -15,7 +15,7 @@ import type {
 	Post,
 	PostRepository,
 } from "../../domain/posts";
-import { pool } from "../../shared/postgres";
+import { pool } from "../../infrastructure/postgres";
 
 // sqlc で生成されるクエリ関数をインポート
 // import * as queries from '../../generated/sqlc/queries_sql'

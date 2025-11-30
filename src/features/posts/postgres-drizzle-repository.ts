@@ -11,7 +11,7 @@ import type {
 	Post,
 	PostRepository,
 } from "../../domain/posts";
-import { db, schema } from "../../shared/drizzle";
+import { db, schema } from "../../infrastructure/drizzle";
 
 // ===================
 // ヘルパー関数

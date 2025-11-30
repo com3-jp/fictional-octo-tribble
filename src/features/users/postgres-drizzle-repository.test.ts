@@ -15,7 +15,7 @@ if (shouldSkip) {
 		it.skip("DATABASE_URL not set - skipping PostgreSQL tests", () => {});
 	});
 } else {
-	const { db, schema } = await import("../../shared/drizzle");
+	const { db, schema } = await import("../../infrastructure/drizzle");
 	const { DrizzleUserRepository } = await import(
 		"./postgres-drizzle-repository"
 	);

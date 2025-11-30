@@ -9,7 +9,7 @@ import type {
 	User,
 	UserRepository,
 } from "../../domain/users";
-import { db, schema } from "../../shared/drizzle";
+import { db, schema } from "../../infrastructure/drizzle";
 
 // ===================
 // ヘルパー関数

@@ -8,7 +8,7 @@ import type {
 	User,
 	UserRepository,
 } from "../../domain/users";
-import { pool } from "../../shared/postgres";
+import { pool } from "../../infrastructure/postgres";
 
 // ===================
 // ヘルパー関数

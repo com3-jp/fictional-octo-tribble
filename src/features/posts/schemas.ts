@@ -1,5 +1,5 @@
 import { z } from "@hono/zod-openapi";
-import { PaginationSchema } from "../../shared/schemas";
+import { PaginationSchema } from "../schemas";
 import { UserSchema } from "../users/schemas";
 
 // ===================

@@ -23,7 +23,7 @@ if (shouldSkip) {
 	});
 } else {
 	// 動的インポート（DATABASE_URLがある場合のみ）
-	const { db, schema } = await import("../../shared/drizzle");
+	const { db, schema } = await import("../../infrastructure/drizzle");
 	const { DrizzlePostRepository } = await import(
 		"./postgres-drizzle-repository"
 	);

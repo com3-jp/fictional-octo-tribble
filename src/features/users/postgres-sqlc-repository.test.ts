@@ -15,7 +15,7 @@ if (shouldSkip) {
 		it.skip("DATABASE_URL not set - skipping PostgreSQL tests", () => {});
 	});
 } else {
-	const { pool } = await import("../../shared/postgres");
+	const { pool } = await import("../../infrastructure/postgres");
 	const { SqlcUserRepository } = await import("./postgres-sqlc-repository");
 	const { createUser } = await import("../../domain/users");
 

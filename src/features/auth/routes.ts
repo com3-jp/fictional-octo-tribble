@@ -1,5 +1,5 @@
 import { createRoute } from "@hono/zod-openapi";
-import { ErrorSchema } from "../../shared/schemas";
+import { ErrorSchema } from "../schemas";
 import {
 	LoginRequestSchema,
 	LoginResponseSchema,

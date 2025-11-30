@@ -5,7 +5,7 @@ import type {
 	UserProfile,
 	UserRepository,
 } from "../../domain/users";
-import { db } from "../../shared/database";
+import { db } from "../../infrastructure/database";
 
 // ===================
 // SQLite用型定義
