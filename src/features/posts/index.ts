@@ -8,9 +8,16 @@ import {
   getPostCommentsRoute,
   createCommentRoute,
 } from './routes'
-import { postRepository } from './repository'
-import { userRepository } from '../users/repository'
+import { inMemoryPostRepository } from './repository'
+import { sqlitePostRepository } from './sqlite-repository'
+import { inMemoryUserRepository } from '../users/repository'
+import { sqliteUserRepository } from '../users/sqlite-repository'
 import { createPost, createComment, updatePost } from '../../domain/posts'
+
+// 環境変数でリポジトリを切り替え（デフォルト: sqlite）
+const useInMemory = process.env.DATABASE_TYPE === 'memory'
+const postRepository = useInMemory ? inMemoryPostRepository : sqlitePostRepository
+const userRepository = useInMemory ? inMemoryUserRepository : sqliteUserRepository
 
 const postsApp = new OpenAPIHono()
 

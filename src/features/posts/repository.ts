@@ -171,5 +171,8 @@ export class InMemoryPostRepository implements PostRepository {
 }
 
 // シングルトンインスタンス
-export const postRepository = new InMemoryPostRepository()
+export const inMemoryPostRepository = new InMemoryPostRepository()
+
+// デフォルトリポジトリのエクスポート（後方互換性のため）
+export { inMemoryPostRepository as postRepository }
 

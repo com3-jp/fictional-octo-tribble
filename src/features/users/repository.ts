@@ -99,6 +99,9 @@ export class InMemoryUserRepository implements UserRepository {
 }
 
 // シングルトンインスタンス
-export const userRepository = new InMemoryUserRepository()
+export const inMemoryUserRepository = new InMemoryUserRepository()
+
+// デフォルトリポジトリのエクスポート（後方互換性のため）
+export { inMemoryUserRepository as userRepository }
 
 

@@ -7,9 +7,14 @@ import {
   patchUserRoute,
   deleteUserRoute,
 } from './routes'
-import { userRepository } from './repository'
+import { inMemoryUserRepository } from './repository'
+import { sqliteUserRepository } from './sqlite-repository'
 import { createUser, updateUser, patchUser } from '../../domain/users'
 import type { UserStatus } from '../../domain/users'
+
+// 環境変数でリポジトリを切り替え（デフォルト: sqlite）
+const useInMemory = process.env.DATABASE_TYPE === 'memory'
+const userRepository = useInMemory ? inMemoryUserRepository : sqliteUserRepository
 
 const usersApp = new OpenAPIHono()
 
