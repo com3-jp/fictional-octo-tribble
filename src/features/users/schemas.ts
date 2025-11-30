@@ -1,5 +1,9 @@
 import { z } from '@hono/zod-openapi'
-import { PaginationSchema } from '../shared/schemas'
+import { PaginationSchema } from '../../shared/schemas'
+
+// ===================
+// API スキーマ（リクエスト/レスポンス）
+// ===================
 
 // ユーザープロフィール
 export const UserProfileSchema = z.object({
@@ -14,7 +18,7 @@ export const UserProfileSchema = z.object({
   }),
 }).openapi('UserProfile')
 
-// ユーザー
+// ユーザー（レスポンス用）
 export const UserSchema = z.object({
   id: z.string().uuid().openapi({
     example: '550e8400-e29b-41d4-a716-446655440000',
@@ -69,7 +73,4 @@ export const PatchUserRequestSchema = z.object({
   status: z.enum(['active', 'inactive', 'pending']).optional(),
   profile: UserProfileSchema.optional(),
 }).openapi('PatchUserRequest')
-
-// 型エクスポート
-export type User = z.infer<typeof UserSchema>
 

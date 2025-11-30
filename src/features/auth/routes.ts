@@ -1,6 +1,6 @@
 import { createRoute } from '@hono/zod-openapi'
 import { LoginRequestSchema, LoginResponseSchema } from './schemas'
-import { ErrorSchema } from '../shared/schemas'
+import { ErrorSchema } from '../../shared/schemas'
 
 export const loginRoute = createRoute({
   method: 'post',

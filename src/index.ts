@@ -1,6 +1,6 @@
 import { OpenAPIHono } from '@hono/zod-openapi'
-import authApp from './auth'
-import usersApp from './users'
+import authApp from './features/auth'
+import usersApp from './features/users'
 
 // ===================
 // アプリケーション

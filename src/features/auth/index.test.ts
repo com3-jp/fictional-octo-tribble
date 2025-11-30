@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'bun:test'
-import app from '../index'
+import app from '../../index'
 
 describe('Auth API', () => {
   describe('POST /api/v1/auth/login', () => {

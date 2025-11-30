@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'bun:test'
-import app from '../index'
+import app from '../../index'
 
 describe('Users API', () => {
   describe('GET /api/v1/users', () => {

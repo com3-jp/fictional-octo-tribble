@@ -6,7 +6,7 @@ import {
   UpdateUserRequestSchema,
   PatchUserRequestSchema,
 } from './schemas'
-import { ErrorSchema } from '../shared/schemas'
+import { ErrorSchema } from '../../shared/schemas'
 
 // ユーザー一覧取得
 export const getUsersRoute = createRoute({
