@@ -38,3 +38,4 @@ export const PaginationSchema = z.object({
   hasPrev: z.boolean().openapi({ description: '前のページが存在するか', example: false }),
 }).openapi('Pagination')
 
+

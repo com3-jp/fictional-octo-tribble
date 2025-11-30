@@ -74,3 +74,4 @@ export const PatchUserRequestSchema = z.object({
   profile: UserProfileSchema.optional(),
 }).openapi('PatchUserRequest')
 
+
