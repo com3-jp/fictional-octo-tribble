@@ -41,14 +41,10 @@ DATABASE_TYPE=memory bun run dev
 
 ### PostgreSQL モード
 
-PostgreSQL を使用する場合は、ORM を選択して起動します。
+PostgreSQL を使用する場合は、Drizzle ORM を使用して起動します。
 
 ```sh
-# Drizzle ORM を使用
 DATABASE_URL=postgresql://localhost:5432/hono_example pnpm dev:drizzle
-
-# sqlc (生SQL) を使用
-DATABASE_URL=postgresql://localhost:5432/hono_example pnpm dev:sqlc
 ```
 
 #### PostgreSQL のセットアップ
@@ -100,9 +96,6 @@ PGPASSWORD=postgres psql -h localhost -U postgres -d hono_example_test -f db/sch
 # Drizzle のテストのみ
 DATABASE_URL=postgresql://postgres:postgres@localhost:5432/hono_example_test pnpm test:drizzle
 
-# sqlc のテストのみ
-DATABASE_URL=postgresql://postgres:postgres@localhost:5432/hono_example_test pnpm test:sqlc
-
 # PostgreSQL テスト全て
 DATABASE_URL=postgresql://postgres:postgres@localhost:5432/hono_example_test pnpm test:pg
 
@@ -123,7 +116,7 @@ cp .env.example .env
 | 変数名 | 説明 | デフォルト |
 |--------|------|----------|
 | `PORT` | サーバーポート | `3000` |
-| `ORM_TYPE` | `memory`, `sqlite`, `drizzle`, `sqlc` | `memory` |
+| `ORM_TYPE` | `memory`, `sqlite`, `drizzle` | `memory` |
 | `DATABASE_PATH` | SQLite ファイルのパス | `data.db` |
 | `DATABASE_URL` | PostgreSQL 接続文字列 | - |
 
