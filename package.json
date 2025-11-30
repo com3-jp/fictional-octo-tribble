@@ -2,14 +2,29 @@
   "name": "hono-example",
   "scripts": {
     "dev": "bun run --hot src/index.ts",
-    "test": "bun test"
+    "dev:sqlc": "ORM_TYPE=sqlc bun run --hot src/index.ts",
+    "dev:drizzle": "ORM_TYPE=drizzle bun run --hot src/index.ts",
+    "test": "bun test",
+    "test:drizzle": "bun test postgres-drizzle",
+    "test:sqlc": "bun test postgres-sqlc",
+    "test:pg": "bun test postgres",
+    "db:generate": "drizzle-kit generate",
+    "db:migrate": "drizzle-kit migrate",
+    "db:push": "drizzle-kit push",
+    "db:studio": "drizzle-kit studio",
+    "db:test:setup": "createdb hono_example_test 2>/dev/null || true && psql hono_example_test < db/schema.sql",
+    "sqlc:generate": "cd db/sqlc && sqlc generate"
   },
   "dependencies": {
     "@hono/zod-openapi": "^1.1.5",
+    "drizzle-orm": "^0.36.0",
     "hono": "^4.10.7",
+    "pg": "^8.13.0",
     "zod": "^4.1.13"
   },
   "devDependencies": {
-    "@types/bun": "latest"
+    "@types/bun": "latest",
+    "@types/pg": "^8.11.10",
+    "drizzle-kit": "^0.28.0"
   }
 }

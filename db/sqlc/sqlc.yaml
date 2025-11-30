@@ -1,0 +1,17 @@
+version: "2"
+plugins:
+  - name: ts
+    wasm:
+      url: https://downloads.sqlc.dev/plugin/sqlc-gen-typescript_0.1.3.wasm
+      sha256: 287df8f6a08ee6528bc780572de81c2c62df3d88896665f10bb8852f47813c5e
+sql:
+  - schema: "../schema.sql"
+    queries: "queries/"
+    engine: "postgresql"
+    codegen:
+      - out: "../../src/generated/sqlc"
+        plugin: ts
+        options:
+          runtime: "node"
+          driver: "pg"
+
