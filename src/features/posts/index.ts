@@ -1,8 +1,13 @@
 import { OpenAPIHono } from "@hono/zod-openapi";
 import { createComment, createPost, updatePost } from "../../domain/posts";
-import { inMemoryUserRepository } from "../users/repository";
-import { sqliteUserRepository } from "../users/sqlite-repository";
-import { inMemoryPostRepository } from "./repository";
+import {
+	inMemoryPostRepository,
+	sqlitePostRepository,
+} from "../../infrastructure/repositories/posts";
+import {
+	inMemoryUserRepository,
+	sqliteUserRepository,
+} from "../../infrastructure/repositories/users";
 import {
 	createCommentRoute,
 	createPostRoute,
@@ -12,7 +17,6 @@ import {
 	getPostsRoute,
 	updatePostRoute,
 } from "./routes";
-import { sqlitePostRepository } from "./sqlite-repository";
 
 // 環境変数でリポジトリを切り替え（デフォルト: sqlite）
 const useInMemory = process.env.DATABASE_TYPE === "memory";

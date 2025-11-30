@@ -4,8 +4,8 @@ import type {
 	User,
 	UserProfile,
 	UserRepository,
-} from "../../domain/users";
-import { db } from "../../infrastructure/database";
+} from "../../../domain/users";
+import { db } from "../../database";
 
 // ===================
 // SQLite用型定義
@@ -167,3 +167,4 @@ export class SQLiteUserRepository implements UserRepository {
 
 // シングルトンインスタンス
 export const sqliteUserRepository = new SQLiteUserRepository();
+

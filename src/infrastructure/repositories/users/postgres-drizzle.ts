@@ -8,8 +8,8 @@ import type {
 	PaginatedResult,
 	User,
 	UserRepository,
-} from "../../domain/users";
-import { db, schema } from "../../infrastructure/drizzle";
+} from "../../../domain/users";
+import { db, schema } from "../../drizzle";
 
 // ===================
 // ヘルパー関数
@@ -150,3 +150,4 @@ export class DrizzleUserRepository implements UserRepository {
 
 // シングルトンインスタンス
 export const drizzleUserRepository = new DrizzleUserRepository();
+

@@ -22,9 +22,9 @@ if (shouldSkip) {
 		it.skip("DATABASE_URL not set - skipping PostgreSQL tests", () => {});
 	});
 } else {
-	const { pool } = await import("../../infrastructure/postgres");
-	const { SqlcPostRepository } = await import("./postgres-sqlc-repository");
-	const { createPost, createComment } = await import("../../domain/posts");
+	const { pool } = await import("../../postgres");
+	const { SqlcPostRepository } = await import("./postgres-sqlc");
+	const { createPost, createComment } = await import("../../../domain/posts");
 
 	const repository = new SqlcPostRepository();
 	const TEST_USER_ID = "550e8400-e29b-41d4-a716-446655440000";
@@ -260,3 +260,4 @@ if (shouldSkip) {
 		});
 	});
 }
+

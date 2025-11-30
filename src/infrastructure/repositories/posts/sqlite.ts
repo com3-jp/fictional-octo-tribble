@@ -5,8 +5,8 @@ import type {
 	PaginatedResult,
 	Post,
 	PostRepository,
-} from "../../domain/posts";
-import { db } from "../../infrastructure/database";
+} from "../../../domain/posts";
+import { db } from "../../database";
 
 // ===================
 // SQLite用型定義
@@ -261,3 +261,4 @@ export class SQLitePostRepository implements PostRepository {
 
 // シングルトンインスタンス
 export const sqlitePostRepository = new SQLitePostRepository();
+

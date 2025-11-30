@@ -1,7 +1,10 @@
 import { OpenAPIHono } from "@hono/zod-openapi";
 import type { UserStatus } from "../../domain/users";
 import { createUser, patchUser, updateUser } from "../../domain/users";
-import { inMemoryUserRepository } from "./repository";
+import {
+	inMemoryUserRepository,
+	sqliteUserRepository,
+} from "../../infrastructure/repositories/users";
 import {
 	createUserRoute,
 	deleteUserRoute,
@@ -10,7 +13,6 @@ import {
 	patchUserRoute,
 	updateUserRoute,
 } from "./routes";
-import { sqliteUserRepository } from "./sqlite-repository";
 
 // 環境変数でリポジトリを切り替え（デフォルト: sqlite）
 const useInMemory = process.env.DATABASE_TYPE === "memory";

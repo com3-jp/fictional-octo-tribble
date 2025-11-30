@@ -10,8 +10,8 @@ import type {
 	PaginatedResult,
 	Post,
 	PostRepository,
-} from "../../domain/posts";
-import { db, schema } from "../../infrastructure/drizzle";
+} from "../../../domain/posts";
+import { db, schema } from "../../drizzle";
 
 // ===================
 // ヘルパー関数
@@ -207,3 +207,4 @@ export class DrizzlePostRepository implements PostRepository {
 
 // シングルトンインスタンス
 export const drizzlePostRepository = new DrizzlePostRepository();
+

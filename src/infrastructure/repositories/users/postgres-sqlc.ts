@@ -7,8 +7,8 @@ import type {
 	PaginatedResult,
 	User,
 	UserRepository,
-} from "../../domain/users";
-import { pool } from "../../infrastructure/postgres";
+} from "../../../domain/users";
+import { pool } from "../../postgres";
 
 // ===================
 // ヘルパー関数
@@ -172,3 +172,4 @@ export class SqlcUserRepository implements UserRepository {
 
 // シングルトンインスタンス
 export const sqlcUserRepository = new SqlcUserRepository();
+

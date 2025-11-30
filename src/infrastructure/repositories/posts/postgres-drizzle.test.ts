@@ -23,11 +23,9 @@ if (shouldSkip) {
 	});
 } else {
 	// 動的インポート（DATABASE_URLがある場合のみ）
-	const { db, schema } = await import("../../infrastructure/drizzle");
-	const { DrizzlePostRepository } = await import(
-		"./postgres-drizzle-repository"
-	);
-	const { createPost, createComment } = await import("../../domain/posts");
+	const { db, schema } = await import("../../drizzle");
+	const { DrizzlePostRepository } = await import("./postgres-drizzle");
+	const { createPost, createComment } = await import("../../../domain/posts");
 
 	const repository = new DrizzlePostRepository();
 	const TEST_USER_ID = "550e8400-e29b-41d4-a716-446655440000";
@@ -250,3 +248,4 @@ if (shouldSkip) {
 		});
 	});
 }
+

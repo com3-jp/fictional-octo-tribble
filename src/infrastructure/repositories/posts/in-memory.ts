@@ -5,7 +5,7 @@ import type {
 	PaginatedResult,
 	Post,
 	PostRepository,
-} from "../../domain/posts";
+} from "../../../domain/posts";
 
 // ===================
 // インメモリデータストア
@@ -200,3 +200,4 @@ export const inMemoryPostRepository = new InMemoryPostRepository();
 
 // デフォルトリポジトリのエクスポート（後方互換性のため）
 export { inMemoryPostRepository as postRepository };
+

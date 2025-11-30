@@ -14,8 +14,8 @@ import type {
 	PaginatedResult,
 	Post,
 	PostRepository,
-} from "../../domain/posts";
-import { pool } from "../../infrastructure/postgres";
+} from "../../../domain/posts";
+import { pool } from "../../postgres";
 
 // sqlc で生成されるクエリ関数をインポート
 // import * as queries from '../../generated/sqlc/queries_sql'
@@ -268,3 +268,4 @@ export class SqlcPostRepository implements PostRepository {
 
 // シングルトンインスタンス
 export const sqlcPostRepository = new SqlcPostRepository();
+

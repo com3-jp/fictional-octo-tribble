@@ -1,39 +1,47 @@
 import { afterAll, beforeEach, describe, expect, it } from "bun:test";
 
 /**
- * Drizzle UserRepository テスト
+ * sqlc UserRepository テスト
  *
  * 実行前に PostgreSQL が起動していることを確認:
- * DATABASE_URL=postgresql://localhost:5432/hono_example_test bun test postgres-drizzle
+ * DATABASE_URL=postgresql://localhost:5432/hono_example_test bun test postgres-sqlc
  */
 
 // DATABASE_URLが設定されていない場合はスキップ
 const shouldSkip = !process.env.DATABASE_URL;
 
 if (shouldSkip) {
-	describe("DrizzleUserRepository", () => {
+	describe("SqlcUserRepository", () => {
 		it.skip("DATABASE_URL not set - skipping PostgreSQL tests", () => {});
 	});
 } else {
-	const { db, schema } = await import("../../infrastructure/drizzle");
-	const { DrizzleUserRepository } = await import(
-		"./postgres-drizzle-repository"
-	);
-	const { createUser } = await import("../../domain/users");
+	const { pool } = await import("../../postgres");
+	const { SqlcUserRepository } = await import("./postgres-sqlc");
+	const { createUser } = await import("../../../domain/users");
 
-	const repository = new DrizzleUserRepository();
+	const repository = new SqlcUserRepository();
 
-	describe("DrizzleUserRepository", () => {
+	describe("SqlcUserRepository", () => {
 		afterAll(async () => {
-			await db.delete(schema.comments);
-			await db.delete(schema.posts);
-			await db.delete(schema.users);
+			const client = await pool.connect();
+			try {
+				await client.query("DELETE FROM comments");
+				await client.query("DELETE FROM posts");
+				await client.query("DELETE FROM users");
+			} finally {
+				client.release();
+			}
 		});
 
 		beforeEach(async () => {
-			await db.delete(schema.comments);
-			await db.delete(schema.posts);
-			await db.delete(schema.users);
+			const client = await pool.connect();
+			try {
+				await client.query("DELETE FROM comments");
+				await client.query("DELETE FROM posts");
+				await client.query("DELETE FROM users");
+			} finally {
+				client.release();
+			}
 		});
 
 		describe("save と findById", () => {
@@ -128,7 +136,7 @@ if (shouldSkip) {
 				const result = await repository.findAll({
 					page: 1,
 					limit: 10,
-					sort: "createdAt",
+					sort: "created_at",
 					order: "desc",
 				});
 
@@ -140,7 +148,7 @@ if (shouldSkip) {
 				const result = await repository.findAll({
 					page: 1,
 					limit: 2,
-					sort: "createdAt",
+					sort: "created_at",
 					order: "desc",
 				});
 
@@ -154,7 +162,7 @@ if (shouldSkip) {
 				const result = await repository.findAll({
 					page: 1,
 					limit: 10,
-					sort: "createdAt",
+					sort: "created_at",
 					order: "desc",
 					status: "active",
 				});
@@ -169,7 +177,7 @@ if (shouldSkip) {
 				const result = await repository.findAll({
 					page: 1,
 					limit: 10,
-					sort: "createdAt",
+					sort: "created_at",
 					order: "desc",
 					search: "ユーザー",
 				});
@@ -212,3 +220,4 @@ if (shouldSkip) {
 		});
 	});
 }
+

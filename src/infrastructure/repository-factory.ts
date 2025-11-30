@@ -20,25 +20,25 @@ export async function getPostRepository(): Promise<PostRepository> {
 	switch (ormType) {
 		case "sqlc": {
 			const { sqlcPostRepository } = await import(
-				"../features/posts/postgres-sqlc-repository"
+				"./repositories/posts/postgres-sqlc"
 			);
 			return sqlcPostRepository;
 		}
 		case "drizzle": {
 			const { drizzlePostRepository } = await import(
-				"../features/posts/postgres-drizzle-repository"
+				"./repositories/posts/postgres-drizzle"
 			);
 			return drizzlePostRepository;
 		}
 		case "sqlite": {
 			const { sqlitePostRepository } = await import(
-				"../features/posts/sqlite-repository"
+				"./repositories/posts/sqlite"
 			);
 			return sqlitePostRepository;
 		}
 		default: {
 			const { inMemoryPostRepository } = await import(
-				"../features/posts/repository"
+				"./repositories/posts/in-memory"
 			);
 			return inMemoryPostRepository;
 		}
@@ -49,25 +49,25 @@ export async function getUserRepository(): Promise<UserRepository> {
 	switch (ormType) {
 		case "sqlc": {
 			const { sqlcUserRepository } = await import(
-				"../features/users/postgres-sqlc-repository"
+				"./repositories/users/postgres-sqlc"
 			);
 			return sqlcUserRepository;
 		}
 		case "drizzle": {
 			const { drizzleUserRepository } = await import(
-				"../features/users/postgres-drizzle-repository"
+				"./repositories/users/postgres-drizzle"
 			);
 			return drizzleUserRepository;
 		}
 		case "sqlite": {
 			const { sqliteUserRepository } = await import(
-				"../features/users/sqlite-repository"
+				"./repositories/users/sqlite"
 			);
 			return sqliteUserRepository;
 		}
 		default: {
 			const { inMemoryUserRepository } = await import(
-				"../features/users/repository"
+				"./repositories/users/in-memory"
 			);
 			return inMemoryUserRepository;
 		}
