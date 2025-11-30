@@ -1,14 +1,17 @@
-To install dependencies:
-```sh
-bun install
-```
+## セットアップ
 
-To run:
 ```sh
+# 依存関係をインストール
+bun install
+
+# 環境変数を設定
+cp .env.example .env
+
+# 起動
 bun run dev
 ```
 
-open http://localhost:3000
+http://localhost:3000 を開く
 
 ## データストア
 
@@ -111,9 +114,17 @@ DATABASE_URL=postgresql://postgres:postgres@localhost:5432/hono_example_test pnp
 
 ## 環境変数
 
+`.env.example` をコピーして `.env` を作成し、必要に応じて編集してください。
+
+```sh
+cp .env.example .env
+```
+
 | 変数名 | 説明 | デフォルト |
 |--------|------|----------|
-| `DATABASE_TYPE` | `memory` を指定するとインメモリモード | `sqlite` |
+| `PORT` | サーバーポート | `3000` |
+| `ORM_TYPE` | `memory`, `sqlite`, `drizzle`, `sqlc` | `memory` |
 | `DATABASE_PATH` | SQLite ファイルのパス | `data.db` |
 | `DATABASE_URL` | PostgreSQL 接続文字列 | - |
-| `ORM_TYPE` | `drizzle`, `sqlc`, `sqlite`, `memory` | `memory` |
+
+> **Note**: Bun は `.env` ファイルを自動的に読み込みます。

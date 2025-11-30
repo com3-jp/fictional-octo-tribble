@@ -5,3 +5,8 @@ node_modules/
 *.db
 *.db-wal
 *.db-shm
+
+# Environment variables
+.env
+.env.local
+.env.*.local
