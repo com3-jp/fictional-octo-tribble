@@ -1,41 +1,49 @@
-import { OpenAPIHono } from '@hono/zod-openapi'
-import authApp from './features/auth'
-import usersApp from './features/users'
-import postsApp from './features/posts'
+import { OpenAPIHono } from "@hono/zod-openapi";
+import authApp from "./features/auth";
+import postsApp from "./features/posts";
+import usersApp from "./features/users";
 
 // ===================
 // アプリケーション
 // ===================
 
-const app = new OpenAPIHono()
-  .basePath('/api/v1')
+const app = new OpenAPIHono().basePath("/api/v1");
 
 // サブアプリをマウント
-app.route('/auth', authApp)
-app.route('/users', usersApp)
-app.route('/posts', postsApp)
+app.route("/auth", authApp);
+app.route("/users", usersApp);
+app.route("/posts", postsApp);
 
 // OpenAPIドキュメント生成
-app.doc('/docs', {
-  openapi: '3.0.3',
-  info: {
-    title: 'Sample API for Testing',
-    description: 'WebAPI テスト実装のためのサンプル API 定義',
-    version: '1.0.0',
-  },
-  servers: [
-    { url: 'http://localhost:3000/api/v1', description: 'Development server' },
-  ],
-})
+app.doc("/docs", {
+	openapi: "3.0.3",
+	info: {
+		title: "Sample API for Testing",
+		description: "WebAPI テスト実装のためのサンプル API 定義",
+		version: "1.0.0",
+	},
+	servers: [
+		{ url: "http://localhost:3000/api/v1", description: "Development server" },
+	],
+});
 
 // エラーハンドリング
 app.notFound((c) => {
-  return c.json({ code: 'NOT_FOUND', message: '指定されたリソースが見つかりません' }, 404)
-})
+	return c.json(
+		{ code: "NOT_FOUND", message: "指定されたリソースが見つかりません" },
+		404,
+	);
+});
 
 app.onError((err, c) => {
-  console.error(err)
-  return c.json({ code: 'INTERNAL_SERVER_ERROR', message: 'サーバーで予期せぬエラーが発生しました' }, 500)
-})
+	console.error(err);
+	return c.json(
+		{
+			code: "INTERNAL_SERVER_ERROR",
+			message: "サーバーで予期せぬエラーが発生しました",
+		},
+		500,
+	);
+});
 
-export default app
+export default app;

@@ -1,12 +1,11 @@
-import { drizzle } from 'drizzle-orm/node-postgres'
-import { pool } from './postgres'
-import * as schema from './drizzle-schema'
+import { drizzle } from "drizzle-orm/node-postgres";
+import * as schema from "./drizzle-schema";
+import { pool } from "./postgres";
 
 // ===================
 // Drizzle ORM接続
 // ===================
 
-export const db = drizzle(pool, { schema })
+export const db = drizzle(pool, { schema });
 
-export { schema }
-
+export { schema };
