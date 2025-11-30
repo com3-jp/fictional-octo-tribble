@@ -167,4 +167,3 @@ export class SQLiteUserRepository implements UserRepository {
 
 // シングルトンインスタンス
 export const sqliteUserRepository = new SQLiteUserRepository();
-

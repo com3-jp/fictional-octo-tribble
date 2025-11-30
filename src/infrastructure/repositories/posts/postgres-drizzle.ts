@@ -207,4 +207,3 @@ export class DrizzlePostRepository implements PostRepository {
 
 // シングルトンインスタンス
 export const drizzlePostRepository = new DrizzlePostRepository();
-

@@ -52,4 +52,3 @@ export const PaginationSchema = z
 			.openapi({ description: "前のページが存在するか", example: false }),
 	})
 	.openapi("Pagination");
-

@@ -150,4 +150,3 @@ export class DrizzleUserRepository implements UserRepository {
 
 // シングルトンインスタンス
 export const drizzleUserRepository = new DrizzleUserRepository();
-

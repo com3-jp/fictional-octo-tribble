@@ -114,4 +114,3 @@ export const inMemoryUserRepository = new InMemoryUserRepository();
 
 // デフォルトリポジトリのエクスポート（後方互換性のため）
 export { inMemoryUserRepository as userRepository };
-

@@ -261,4 +261,3 @@ export class SQLitePostRepository implements PostRepository {
 
 // シングルトンインスタンス
 export const sqlitePostRepository = new SQLitePostRepository();
-

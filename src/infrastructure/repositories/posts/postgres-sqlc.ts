@@ -15,58 +15,50 @@ import type {
 	Post,
 	PostRepository,
 } from "../../../domain/posts";
+import {
+	countCommentsByPostId,
+	countPosts,
+	countPostsByTags,
+	deletePost,
+	type FindAllPostsRow,
+	type FindCommentsByPostIdRow,
+	findAllPosts,
+	findCommentsByPostId,
+	findPostById,
+	findPostsByTags,
+	insertComment,
+	insertPost,
+	updateComment,
+	updatePost,
+} from "../../../generated/sqlc/posts_sql";
 import { pool } from "../../postgres";
-
-// sqlc で生成されるクエリ関数をインポート
-// import * as queries from '../../generated/sqlc/queries_sql'
 
 // ===================
 // ヘルパー関数
 // ===================
 
-interface PostRow {
-	id: string;
-	title: string;
-	content: string;
-	author_id: string;
-	status: string;
-	tags: string[] | null;
-	published_at: Date | null;
-	created_at: Date;
-	updated_at: Date;
-}
-
-interface CommentRow {
-	id: string;
-	post_id: string;
-	author_id: string;
-	content: string;
-	created_at: Date;
-	updated_at: Date;
-}
-
-function rowToPost(row: PostRow): Post {
+function rowToPost(row: FindAllPostsRow): Post {
 	return {
 		id: row.id,
 		title: row.title,
 		content: row.content,
-		authorId: row.author_id,
+		authorId: row.authorId,
 		status: row.status as Post["status"],
 		tags: row.tags ?? [],
-		publishedAt: row.published_at?.toISOString() ?? null,
-		createdAt: row.created_at.toISOString(),
-		updatedAt: row.updated_at.toISOString(),
+		publishedAt: row.publishedAt?.toISOString() ?? null,
+		createdAt: row.createdAt.toISOString(),
+		updatedAt: row.updatedAt.toISOString(),
 	};
 }
 
-function rowToComment(row: CommentRow): Comment {
+function rowToComment(row: FindCommentsByPostIdRow): Comment {
 	return {
 		id: row.id,
-		postId: row.post_id,
-		authorId: row.author_id,
+		postId: row.postId,
+		authorId: row.authorId,
 		content: row.content,
-		createdAt: row.created_at.toISOString(),
-		updatedAt: row.updated_at.toISOString(),
+		createdAt: row.createdAt.toISOString(),
+		updatedAt: row.updatedAt.toISOString(),
 	};
 }
 
@@ -79,56 +71,44 @@ export class SqlcPostRepository implements PostRepository {
 		const client = await pool.connect();
 		try {
 			const offset = (params.page - 1) * params.limit;
-			const authorId = params.authorId ?? null;
-			const publishedAfter = params.publishedAfter ?? null;
+			const authorId = params.authorId ?? (null as unknown as string);
+			const publishedAfter = params.publishedAfter
+				? new Date(params.publishedAfter)
+				: (null as unknown as Date);
 
-			let rows: PostRow[];
+			let rows: FindAllPostsRow[];
 			let total: number;
 
 			if (params.tags && params.tags.length > 0) {
 				// タグフィルタありの場合
-				const countResult = await client.query<{ count: number }>(
-					`SELECT COUNT(DISTINCT p.id)::int as count
-           FROM posts p
-           JOIN unnest($1::text[]) AS t(tag) ON t.tag = ANY(p.tags)
-           WHERE ($2::uuid IS NULL OR p.author_id = $2)
-             AND ($3::timestamptz IS NULL OR p.published_at >= $3)`,
-					[params.tags, authorId, publishedAfter],
-				);
-				total = countResult.rows[0].count;
+				const countResult = await countPostsByTags(client, {
+					tags: params.tags,
+					authorId,
+					publishedAfter,
+				});
+				total = countResult?.count ?? 0;
 
-				const result = await client.query<PostRow>(
-					`SELECT DISTINCT p.*
-           FROM posts p
-           JOIN unnest($1::text[]) AS t(tag) ON t.tag = ANY(p.tags)
-           WHERE ($2::uuid IS NULL OR p.author_id = $2)
-             AND ($3::timestamptz IS NULL OR p.published_at >= $3)
-           ORDER BY p.created_at DESC
-           LIMIT $4 OFFSET $5`,
-					[params.tags, authorId, publishedAfter, params.limit, offset],
-				);
-				rows = result.rows;
+				rows = await findPostsByTags(client, {
+					tags: params.tags,
+					authorId,
+					publishedAfter,
+					queryLimit: String(params.limit),
+					queryOffset: String(offset),
+				});
 			} else {
 				// タグフィルタなしの場合
-				const countResult = await client.query<{ count: number }>(
-					`SELECT COUNT(*)::int as count
-           FROM posts
-           WHERE ($1::uuid IS NULL OR author_id = $1)
-             AND ($2::timestamptz IS NULL OR published_at >= $2)`,
-					[authorId, publishedAfter],
-				);
-				total = countResult.rows[0].count;
+				const countResult = await countPosts(client, {
+					authorId,
+					publishedAfter,
+				});
+				total = countResult?.count ?? 0;
 
-				const result = await client.query<PostRow>(
-					`SELECT *
-           FROM posts
-           WHERE ($1::uuid IS NULL OR author_id = $1)
-             AND ($2::timestamptz IS NULL OR published_at >= $2)
-           ORDER BY created_at DESC
-           LIMIT $3 OFFSET $4`,
-					[authorId, publishedAfter, params.limit, offset],
-				);
-				rows = result.rows;
+				rows = await findAllPosts(client, {
+					authorId,
+					publishedAfter,
+					queryLimit: String(params.limit),
+					queryOffset: String(offset),
+				});
 			}
 
 			const totalPages = Math.ceil(total / params.limit);
@@ -152,12 +132,9 @@ export class SqlcPostRepository implements PostRepository {
 	async findById(id: string): Promise<Post | null> {
 		const client = await pool.connect();
 		try {
-			const result = await client.query<PostRow>(
-				"SELECT * FROM posts WHERE id = $1",
-				[id],
-			);
-			if (result.rows.length === 0) return null;
-			return rowToPost(result.rows[0]);
+			const row = await findPostById(client, { id });
+			if (!row) return null;
+			return rowToPost(row);
 		} finally {
 			client.release();
 		}
@@ -166,28 +143,34 @@ export class SqlcPostRepository implements PostRepository {
 	async save(post: Post): Promise<void> {
 		const client = await pool.connect();
 		try {
-			await client.query(
-				`INSERT INTO posts (id, title, content, author_id, status, tags, published_at, created_at, updated_at)
-         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
-         ON CONFLICT (id) DO UPDATE SET
-           title = EXCLUDED.title,
-           content = EXCLUDED.content,
-           status = EXCLUDED.status,
-           tags = EXCLUDED.tags,
-           published_at = EXCLUDED.published_at,
-           updated_at = EXCLUDED.updated_at`,
-				[
-					post.id,
-					post.title,
-					post.content,
-					post.authorId,
-					post.status,
-					post.tags,
-					post.publishedAt,
-					post.createdAt,
-					post.updatedAt,
-				],
-			);
+			// まず既存の投稿を確認
+			const existing = await findPostById(client, { id: post.id });
+
+			if (existing) {
+				// 更新
+				await updatePost(client, {
+					id: post.id,
+					title: post.title,
+					content: post.content,
+					status: post.status,
+					tags: post.tags,
+					publishedAt: post.publishedAt ? new Date(post.publishedAt) : null,
+					updatedAt: new Date(post.updatedAt),
+				});
+			} else {
+				// 新規作成
+				await insertPost(client, {
+					id: post.id,
+					title: post.title,
+					content: post.content,
+					authorId: post.authorId,
+					status: post.status,
+					tags: post.tags,
+					publishedAt: post.publishedAt ? new Date(post.publishedAt) : null,
+					createdAt: new Date(post.createdAt),
+					updatedAt: new Date(post.updatedAt),
+				});
+			}
 		} finally {
 			client.release();
 		}
@@ -196,7 +179,7 @@ export class SqlcPostRepository implements PostRepository {
 	async delete(id: string): Promise<void> {
 		const client = await pool.connect();
 		try {
-			await client.query("DELETE FROM posts WHERE id = $1", [id]);
+			await deletePost(client, { id });
 		} finally {
 			client.release();
 		}
@@ -210,24 +193,19 @@ export class SqlcPostRepository implements PostRepository {
 		try {
 			const offset = (params.page - 1) * params.limit;
 
-			const countResult = await client.query<{ count: number }>(
-				"SELECT COUNT(*)::int as count FROM comments WHERE post_id = $1",
-				[postId],
-			);
-			const total = countResult.rows[0].count;
+			const countResult = await countCommentsByPostId(client, { postId });
+			const total = countResult?.count ?? 0;
 
-			const result = await client.query<CommentRow>(
-				`SELECT * FROM comments
-         WHERE post_id = $1
-         ORDER BY created_at ASC
-         LIMIT $2 OFFSET $3`,
-				[postId, params.limit, offset],
-			);
+			const rows = await findCommentsByPostId(client, {
+				postId,
+				queryLimit: String(params.limit),
+				queryOffset: String(offset),
+			});
 
 			const totalPages = Math.ceil(total / params.limit);
 
 			return {
-				data: result.rows.map(rowToComment),
+				data: rows.map(rowToComment),
 				pagination: {
 					page: params.page,
 					limit: params.limit,
@@ -245,21 +223,25 @@ export class SqlcPostRepository implements PostRepository {
 	async saveComment(comment: Comment): Promise<void> {
 		const client = await pool.connect();
 		try {
-			await client.query(
-				`INSERT INTO comments (id, post_id, author_id, content, created_at, updated_at)
-         VALUES ($1, $2, $3, $4, $5, $6)
-         ON CONFLICT (id) DO UPDATE SET
-           content = EXCLUDED.content,
-           updated_at = EXCLUDED.updated_at`,
-				[
-					comment.id,
-					comment.postId,
-					comment.authorId,
-					comment.content,
-					comment.createdAt,
-					comment.updatedAt,
-				],
-			);
+			// コメントは更新の判定が難しいため、insertのみサポート
+			// 既存の場合はupdateを試みる
+			try {
+				await insertComment(client, {
+					id: comment.id,
+					postId: comment.postId,
+					authorId: comment.authorId,
+					content: comment.content,
+					createdAt: new Date(comment.createdAt),
+					updatedAt: new Date(comment.updatedAt),
+				});
+			} catch {
+				// 既存の場合は更新
+				await updateComment(client, {
+					id: comment.id,
+					content: comment.content,
+					updatedAt: new Date(comment.updatedAt),
+				});
+			}
 		} finally {
 			client.release();
 		}
@@ -268,4 +250,3 @@ export class SqlcPostRepository implements PostRepository {
 
 // シングルトンインスタンス
 export const sqlcPostRepository = new SqlcPostRepository();
-

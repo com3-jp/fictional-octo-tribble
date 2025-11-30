@@ -2,69 +2,68 @@
 SELECT *
 FROM posts
 WHERE
-  ($1::uuid IS NULL OR author_id = $1)
-  AND ($2::timestamptz IS NULL OR published_at >= $2)
+  (sqlc.arg(author_id)::uuid IS NULL OR author_id = sqlc.arg(author_id))
+  AND (sqlc.arg(published_after)::timestamptz IS NULL OR published_at >= sqlc.arg(published_after))
 ORDER BY created_at DESC
-LIMIT $3 OFFSET $4;
+LIMIT sqlc.arg(query_limit) OFFSET sqlc.arg(query_offset);
 
 -- name: CountPosts :one
 SELECT COUNT(*)::int as count
 FROM posts
 WHERE
-  ($1::uuid IS NULL OR author_id = $1)
-  AND ($2::timestamptz IS NULL OR published_at >= $2);
+  (sqlc.arg(author_id)::uuid IS NULL OR author_id = sqlc.arg(author_id))
+  AND (sqlc.arg(published_after)::timestamptz IS NULL OR published_at >= sqlc.arg(published_after));
 
 -- name: FindPostsByTags :many
 SELECT DISTINCT p.*
 FROM posts p
-JOIN unnest($1::text[]) AS t(tag) ON t.tag = ANY(p.tags)
+JOIN unnest(sqlc.arg(tags)::text[]) AS t(tag) ON t.tag = ANY(p.tags)
 WHERE
-  ($2::uuid IS NULL OR p.author_id = $2)
-  AND ($3::timestamptz IS NULL OR p.published_at >= $3)
+  (sqlc.arg(author_id)::uuid IS NULL OR p.author_id = sqlc.arg(author_id))
+  AND (sqlc.arg(published_after)::timestamptz IS NULL OR p.published_at >= sqlc.arg(published_after))
 ORDER BY p.created_at DESC
-LIMIT $4 OFFSET $5;
+LIMIT sqlc.arg(query_limit) OFFSET sqlc.arg(query_offset);
 
 -- name: CountPostsByTags :one
 SELECT COUNT(DISTINCT p.id)::int as count
 FROM posts p
-JOIN unnest($1::text[]) AS t(tag) ON t.tag = ANY(p.tags)
+JOIN unnest(sqlc.arg(tags)::text[]) AS t(tag) ON t.tag = ANY(p.tags)
 WHERE
-  ($2::uuid IS NULL OR p.author_id = $2)
-  AND ($3::timestamptz IS NULL OR p.published_at >= $3);
+  (sqlc.arg(author_id)::uuid IS NULL OR p.author_id = sqlc.arg(author_id))
+  AND (sqlc.arg(published_after)::timestamptz IS NULL OR p.published_at >= sqlc.arg(published_after));
 
 -- name: FindPostById :one
-SELECT * FROM posts WHERE id = $1;
+SELECT * FROM posts WHERE id = sqlc.arg(id);
 
 -- name: InsertPost :exec
 INSERT INTO posts (id, title, content, author_id, status, tags, published_at, created_at, updated_at)
-VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9);
+VALUES (sqlc.arg(id), sqlc.arg(title), sqlc.arg(content), sqlc.arg(author_id), sqlc.arg(status), sqlc.arg(tags), sqlc.arg(published_at), sqlc.arg(created_at), sqlc.arg(updated_at));
 
 -- name: UpdatePost :exec
 UPDATE posts
-SET title = $2, content = $3, status = $4, tags = $5, published_at = $6, updated_at = $7
-WHERE id = $1;
+SET title = sqlc.arg(title), content = sqlc.arg(content), status = sqlc.arg(status), tags = sqlc.arg(tags), published_at = sqlc.arg(published_at), updated_at = sqlc.arg(updated_at)
+WHERE id = sqlc.arg(id);
 
 -- name: DeletePost :exec
-DELETE FROM posts WHERE id = $1;
+DELETE FROM posts WHERE id = sqlc.arg(id);
 
 -- name: FindCommentsByPostId :many
 SELECT *
 FROM comments
-WHERE post_id = $1
+WHERE post_id = sqlc.arg(post_id)
 ORDER BY created_at ASC
-LIMIT $2 OFFSET $3;
+LIMIT sqlc.arg(query_limit) OFFSET sqlc.arg(query_offset);
 
 -- name: CountCommentsByPostId :one
 SELECT COUNT(*)::int as count
 FROM comments
-WHERE post_id = $1;
+WHERE post_id = sqlc.arg(post_id);
 
 -- name: InsertComment :exec
 INSERT INTO comments (id, post_id, author_id, content, created_at, updated_at)
-VALUES ($1, $2, $3, $4, $5, $6);
+VALUES (sqlc.arg(id), sqlc.arg(post_id), sqlc.arg(author_id), sqlc.arg(content), sqlc.arg(created_at), sqlc.arg(updated_at));
 
 -- name: UpdateComment :exec
 UPDATE comments
-SET content = $2, updated_at = $3
-WHERE id = $1;
-
+SET content = sqlc.arg(content), updated_at = sqlc.arg(updated_at)
+WHERE id = sqlc.arg(id);
